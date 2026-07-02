@@ -1,16 +1,36 @@
 import { useState } from 'react'
+import { Pencil, Search, Trash2 } from 'lucide-react'
 import { LEAD_STATUSES } from '../data/demoLeads'
 import StatusBadge from './StatusBadge'
 
 const FILTER_TABS = ['All', ...LEAD_STATUSES]
 
-export default function LeadsList({ leads, onAddClick }) {
+export default function LeadsList({
+  leads,
+  onAddClick,
+  onEditClick,
+  onDeleteClick,
+  onStatusChange,
+}) {
   const [statusFilter, setStatusFilter] = useState('All')
+  const [searchQuery, setSearchQuery] = useState('')
 
-  const filteredLeads =
-    statusFilter === 'All'
-      ? leads
-      : leads.filter((lead) => lead.status === statusFilter)
+  const query = searchQuery.trim().toLowerCase()
+  const filteredLeads = leads.filter((lead) => {
+    const matchesStatus = statusFilter === 'All' || lead.status === statusFilter
+    const matchesQuery =
+      !query ||
+      lead.name.toLowerCase().includes(query) ||
+      lead.email.toLowerCase().includes(query) ||
+      (lead.company || '').toLowerCase().includes(query)
+    return matchesStatus && matchesQuery
+  })
+
+  function handleDelete(lead) {
+    if (window.confirm(`Delete lead "${lead.name}"? This cannot be undone.`)) {
+      onDeleteClick(lead.id)
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -35,18 +55,33 @@ export default function LeadsList({ leads, onAddClick }) {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={onAddClick}
-          className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          + Add Lead
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="relative">
+            <Search className="pointer-events-none absolute top-2.5 left-2.5 h-4 w-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search name, email, company..."
+              className="w-60 rounded-md border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={onAddClick}
+            className="rounded-md bg-blue-600 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            + Add Lead
+          </button>
+        </div>
       </div>
 
       {filteredLeads.length === 0 ? (
         <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
-          <p className="text-sm text-slate-600">No leads found in this view.</p>
+          <p className="text-sm text-slate-600">
+            {query ? 'No leads match your search.' : 'No leads found in this view.'}
+          </p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
@@ -59,6 +94,7 @@ export default function LeadsList({ leads, onAddClick }) {
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Notes</th>
                 <th className="px-4 py-3">Added</th>
+                <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -71,13 +107,47 @@ export default function LeadsList({ leads, onAddClick }) {
                     {lead.phone && <div className="text-xs text-slate-500">{lead.phone}</div>}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge status={lead.status} />
+                    <div className="flex items-center gap-2">
+                      <StatusBadge status={lead.status} />
+                      <select
+                        aria-label={`Change status for ${lead.name}`}
+                        value={lead.status}
+                        onChange={(e) => onStatusChange(lead.id, e.target.value)}
+                        className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-xs text-slate-600 focus:border-blue-600 focus:outline-none"
+                      >
+                        {LEAD_STATUSES.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </td>
                   <td className="max-w-xs truncate px-4 py-3 text-slate-600">
                     {lead.notes || '—'}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">
                     {new Date(lead.created_at).toLocaleDateString()}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onEditClick(lead)}
+                        title="Edit lead"
+                        className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(lead)}
+                        title="Delete lead"
+                        className="rounded p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

@@ -22,6 +22,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true)
   const [leads, setLeads] = useState([])
   const [activeTab, setActiveTab] = useState('dashboard')
+  const [editingLead, setEditingLead] = useState(null)
 
   useEffect(() => {
     const savedDemoUser = localStorage.getItem(DEMO_USER_KEY)
@@ -72,6 +73,11 @@ function App() {
       })
   }, [sessionUser, isDemoMode])
 
+  function saveDemoLeads(updated) {
+    setLeads(updated)
+    localStorage.setItem(DEMO_LEADS_KEY, JSON.stringify(updated))
+  }
+
   function handleDemoLogin(email) {
     localStorage.setItem(DEMO_USER_KEY, email)
     setIsDemoMode(true)
@@ -98,9 +104,7 @@ function App() {
         id: `demo-${Date.now()}`,
         created_at: new Date().toISOString(),
       }
-      const updated = [created, ...leads]
-      setLeads(updated)
-      localStorage.setItem(DEMO_LEADS_KEY, JSON.stringify(updated))
+      saveDemoLeads([created, ...leads])
       setActiveTab('leads')
       return
     }
@@ -114,6 +118,54 @@ function App() {
     if (error) throw error
     setLeads((prev) => [data, ...prev])
     setActiveTab('leads')
+  }
+
+  async function handleUpdateLead(id, updates) {
+    if (isDemoMode || !isSupabaseConfigured) {
+      const updated = leads.map((lead) =>
+        lead.id === id ? { ...lead, ...updates } : lead
+      )
+      saveDemoLeads(updated)
+      setEditingLead(null)
+      setActiveTab('leads')
+      return
+    }
+
+    const { data, error } = await supabase
+      .from('leads')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (error) throw error
+    setLeads((prev) => prev.map((lead) => (lead.id === id ? data : lead)))
+    setEditingLead(null)
+    setActiveTab('leads')
+  }
+
+  async function handleDeleteLead(id) {
+    if (isDemoMode || !isSupabaseConfigured) {
+      saveDemoLeads(leads.filter((lead) => lead.id !== id))
+      return
+    }
+
+    const { error } = await supabase.from('leads').delete().eq('id', id)
+    if (!error) {
+      setLeads((prev) => prev.filter((lead) => lead.id !== id))
+    }
+  }
+
+  function handleStartEdit(lead) {
+    setEditingLead(lead)
+    setActiveTab('add')
+  }
+
+  function handleTabChange(tabId) {
+    if (tabId !== 'add') {
+      setEditingLead(null)
+    }
+    setActiveTab(tabId)
   }
 
   if (authLoading) {
@@ -140,18 +192,19 @@ function App() {
         <div className="mx-auto flex max-w-6xl gap-6 px-4">
           {NAV_TABS.map((tab) => {
             const active = activeTab === tab.id
+            const label = tab.id === 'add' && editingLead ? 'Edit Lead' : tab.label
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 className={`border-b-2 py-3 text-sm font-medium ${
                   active
                     ? 'border-blue-600 text-blue-600'
                     : 'border-transparent text-slate-600 hover:text-slate-900'
                 }`}
               >
-                {tab.label}
+                {label}
               </button>
             )
           })}
@@ -160,15 +213,29 @@ function App() {
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         {activeTab === 'dashboard' && (
-          <DashboardView leads={leads} onNavigate={setActiveTab} />
+          <DashboardView leads={leads} onNavigate={handleTabChange} />
         )}
         {activeTab === 'leads' && (
-          <LeadsList leads={leads} onAddClick={() => setActiveTab('add')} />
+          <LeadsList
+            leads={leads}
+            onAddClick={() => handleTabChange('add')}
+            onEditClick={handleStartEdit}
+            onDeleteClick={handleDeleteLead}
+            onStatusChange={(id, status) => handleUpdateLead(id, { status })}
+          />
         )}
         {activeTab === 'add' && (
           <LeadForm
-            onSubmit={handleAddLead}
-            onCancel={() => setActiveTab('leads')}
+            initialData={editingLead}
+            onSubmit={(payload) =>
+              editingLead
+                ? handleUpdateLead(editingLead.id, payload)
+                : handleAddLead(payload)
+            }
+            onCancel={() => {
+              setEditingLead(null)
+              setActiveTab('leads')
+            }}
           />
         )}
       </main>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LEAD_STATUSES } from '../data/demoLeads'
 
 const EMPTY_FORM = {
@@ -10,10 +10,27 @@ const EMPTY_FORM = {
   notes: '',
 }
 
-export default function LeadForm({ onSubmit, onCancel }) {
+export default function LeadForm({ initialData = null, onSubmit, onCancel }) {
   const [form, setForm] = useState(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+
+  const isEditing = Boolean(initialData)
+
+  useEffect(() => {
+    if (initialData) {
+      setForm({
+        name: initialData.name || '',
+        email: initialData.email || '',
+        phone: initialData.phone || '',
+        company: initialData.company || '',
+        status: initialData.status || 'New',
+        notes: initialData.notes || '',
+      })
+    } else {
+      setForm(EMPTY_FORM)
+    }
+  }, [initialData])
 
   function handleChange(e) {
     const { name, value } = e.target
@@ -39,7 +56,9 @@ export default function LeadForm({ onSubmit, onCancel }) {
         status: form.status,
         notes: form.notes.trim(),
       })
-      setForm(EMPTY_FORM)
+      if (!isEditing) {
+        setForm(EMPTY_FORM)
+      }
     } catch (err) {
       setError(err.message || 'Could not save lead.')
     } finally {
@@ -49,9 +68,13 @@ export default function LeadForm({ onSubmit, onCancel }) {
 
   return (
     <div className="mx-auto max-w-2xl rounded-lg border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-semibold text-slate-900">Add New Lead</h2>
+      <h2 className="text-lg font-semibold text-slate-900">
+        {isEditing ? 'Edit Lead' : 'Add New Lead'}
+      </h2>
       <p className="mt-1 text-sm text-slate-600">
-        Enter the contact details below to add a lead to your pipeline.
+        {isEditing
+          ? 'Update contact information, pipeline status, or notes.'
+          : 'Enter the contact details below to add a lead to your pipeline.'}
       </p>
 
       {error && (
@@ -174,7 +197,7 @@ export default function LeadForm({ onSubmit, onCancel }) {
             disabled={saving}
             className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
           >
-            {saving ? 'Saving...' : 'Save Lead'}
+            {saving ? 'Saving...' : isEditing ? 'Update Lead' : 'Save Lead'}
           </button>
         </div>
       </form>

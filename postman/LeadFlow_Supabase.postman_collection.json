@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "LeadFlow Supabase API",
+    "description": "Simple Postman collection for testing LeadFlow Auth and Leads CRUD against Supabase.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "SUPABASE_URL", "value": "https://your-project-id.supabase.co" },
+    { "key": "SUPABASE_ANON_KEY", "value": "your-supabase-anon-key" },
+    { "key": "ACCESS_TOKEN", "value": "" },
+    { "key": "LEAD_ID", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Sign In (Email & Password)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "if (json.access_token) { pm.collectionVariables.set('ACCESS_TOKEN', json.access_token); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/auth/v1/token?grant_type=password"
+      }
+    },
+    {
+      "name": "2. Leads - Create Lead",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "var json = pm.response.json();",
+              "if (Array.isArray(json) && json[0] && json[0].id) { pm.collectionVariables.set('LEAD_ID', json[0].id); }"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Prefer", "value": "return=representation" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Test Lead\",\n  \"email\": \"postman@example.com\",\n  \"phone\": \"(555) 111-2222\",\n  \"company\": \"Test Corp\",\n  \"status\": \"New\",\n  \"notes\": \"Created via Postman\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/rest/v1/leads"
+      }
+    },
+    {
+      "name": "3. Leads - Get All Leads",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/leads?select=*&order=created_at.desc"
+      }
+    },
+    {
+      "name": "4. Leads - Update Lead Status",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "pm.test('Status updated to Qualified', function () { pm.expect(json[0].status).to.eql('Qualified'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Prefer", "value": "return=representation" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Qualified\",\n  \"notes\": \"Updated via Postman\"\n}"
+        },
+        "url": "{{SUPABASE_URL}}/rest/v1/leads?id=eq.{{LEAD_ID}}"
+      }
+    },
+    {
+      "name": "5. Leads - Delete Lead",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 204', function () { pm.expect([200, 204]).to.include(pm.response.code); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_ANON_KEY}}" },
+          { "key": "Authorization", "value": "Bearer {{ACCESS_TOKEN}}" }
+        ],
+        "url": "{{SUPABASE_URL}}/rest/v1/leads?id=eq.{{LEAD_ID}}"
+      }
+    }
+  ]
+}
