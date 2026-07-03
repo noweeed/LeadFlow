@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { LEAD_STATUSES } from '../data/demoLeads'
+import { LEAD_STATUSES } from '../lib/constants'
 
 const EMPTY_FORM = {
   name: '',

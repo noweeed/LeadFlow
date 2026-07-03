@@ -1,43 +1,30 @@
 import { useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
-export default function AuthForm({ onDemoLogin }) {
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+export default function AuthForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [message, setMessage] = useState('')
 
   async function handleSubmit(e) {
     e.preventDefault()
     setError('')
-    setMessage('')
 
     if (!isSupabaseConfigured) {
-      onDemoLogin(email.trim() || 'demo@leadflow.local')
+      setError('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.')
       return
     }
 
     setLoading(true)
     try {
-      if (mode === 'signup') {
-        const { error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-        })
-        if (signUpError) throw signUpError
-        setMessage('Account created. Check your email if confirmation is enabled, or sign in.')
-        setMode('signin')
-      } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        })
-        if (signInError) throw signInError
-      }
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
+      if (signInError) throw signInError
     } catch (err) {
-      setError(err.message || 'Authentication failed. Please try again.')
+      setError(err.message || 'Sign in failed. Check your email and password.')
     } finally {
       setLoading(false)
     }
@@ -56,24 +43,21 @@ export default function AuthForm({ onDemoLogin }) {
           </div>
         </div>
 
-        <h2 className="text-base font-semibold text-slate-900">
-          {mode === 'signin' ? 'Sign in to your account' : 'Create a new account'}
-        </h2>
+        <h2 className="text-base font-semibold text-slate-900">Sign in to your account</h2>
         <p className="mt-1 text-sm text-slate-600">
-          {isSupabaseConfigured
-            ? 'Use your Supabase email and password.'
-            : 'Supabase env vars not set — you can test right away in Demo Mode.'}
+          Enter the email and password for your Supabase user.
         </p>
+
+        {!isSupabaseConfigured && (
+          <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Missing Supabase credentials. Copy <code className="font-mono">.env.example</code> to{' '}
+            <code className="font-mono">.env</code> and restart the dev server.
+          </div>
+        )}
 
         {error && (
           <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
-          </div>
-        )}
-
-        {message && (
-          <div className="mt-4 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700">
-            {message}
           </div>
         )}
 
@@ -85,7 +69,7 @@ export default function AuthForm({ onDemoLogin }) {
             <input
               id="auth-email"
               type="email"
-              required={isSupabaseConfigured}
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com"
@@ -100,8 +84,7 @@ export default function AuthForm({ onDemoLogin }) {
             <input
               id="auth-password"
               type="password"
-              required={isSupabaseConfigured}
-              minLength={6}
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -109,47 +92,14 @@ export default function AuthForm({ onDemoLogin }) {
             />
           </div>
 
-          {isSupabaseConfigured && (
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-            >
-              {loading
-                ? 'Please wait...'
-                : mode === 'signin'
-                  ? 'Sign In'
-                  : 'Create Account'}
-            </button>
-          )}
-        </form>
-
-        <div className="mt-4 border-t border-slate-200 pt-4">
           <button
-            type="button"
-            onClick={() => onDemoLogin(email.trim() || 'demo@leadflow.local')}
-            className="w-full rounded-md border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            type="submit"
+            disabled={loading || !isSupabaseConfigured}
+            className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
           >
-            Continue in Demo Mode (Local)
+            {loading ? 'Signing in...' : 'Sign In'}
           </button>
-        </div>
-
-        {isSupabaseConfigured && (
-          <p className="mt-4 text-center text-sm text-slate-600">
-            {mode === 'signin' ? "Don't have an account?" : 'Already have an account?'}{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === 'signin' ? 'signup' : 'signin')
-                setError('')
-                setMessage('')
-              }}
-              className="font-medium text-blue-600 hover:underline"
-            >
-              {mode === 'signin' ? 'Sign up' : 'Sign in'}
-            </button>
-          </p>
-        )}
+        </form>
       </div>
     </div>
   )
