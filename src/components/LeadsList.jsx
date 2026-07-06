@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Search, Trash2 } from 'lucide-react'
+import { Pencil, Search, Trash2, Upload } from 'lucide-react'
 import { LEAD_STATUSES } from '../lib/constants'
 import StatusBadge from './StatusBadge'
 
@@ -8,6 +8,7 @@ const FILTER_TABS = ['All', ...LEAD_STATUSES]
 export default function LeadsList({
   leads,
   onAddClick,
+  onImportClick,
   onEditClick,
   onDeleteClick,
   onStatusChange,
@@ -66,6 +67,15 @@ export default function LeadsList({
               className="w-full rounded-md border border-slate-300 bg-white py-1.5 pr-3 pl-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none sm:w-60"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={onImportClick}
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <Upload className="h-4 w-4" />
+            Import CSV
+          </button>
 
           <button
             type="button"

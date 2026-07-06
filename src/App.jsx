@@ -5,6 +5,7 @@ import Navbar from './components/Navbar'
 import DashboardView from './components/DashboardView'
 import LeadsList from './components/LeadsList'
 import LeadForm from './components/LeadForm'
+import CsvUploadModal from './components/CsvUploadModal'
 
 const NAV_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -20,6 +21,7 @@ function App() {
   const [leads, setLeads] = useState([])
   const [activeTab, setActiveTab] = useState('dashboard')
   const [editingLead, setEditingLead] = useState(null)
+  const [showCsvModal, setShowCsvModal] = useState(false)
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -79,6 +81,18 @@ function App() {
 
     if (error) throw error
     setLeads((prev) => [data, ...prev])
+    setActiveTab('leads')
+  }
+
+  async function handleBulkAddLeads(newLeads) {
+    setLeadsError('')
+    const rows = newLeads.map((lead) => ({ ...lead, user_id: sessionUser.id }))
+    const { data, error } = await supabase.from('leads').insert(rows).select()
+
+    if (error) throw error
+    if (data) {
+      setLeads((prev) => [...data, ...prev])
+    }
     setActiveTab('leads')
   }
 
@@ -182,12 +196,17 @@ function App() {
         ) : (
           <>
             {activeTab === 'dashboard' && (
-              <DashboardView leads={leads} onNavigate={handleTabChange} />
+              <DashboardView
+                leads={leads}
+                onNavigate={handleTabChange}
+                onImportClick={() => setShowCsvModal(true)}
+              />
             )}
             {activeTab === 'leads' && (
               <LeadsList
                 leads={leads}
                 onAddClick={() => handleTabChange('add')}
+                onImportClick={() => setShowCsvModal(true)}
                 onEditClick={handleStartEdit}
                 onDeleteClick={handleDeleteLead}
                 onStatusChange={(id, status) => handleUpdateLead(id, { status })}
@@ -210,6 +229,13 @@ function App() {
           </>
         )}
       </main>
+
+      {showCsvModal && (
+        <CsvUploadModal
+          onImport={handleBulkAddLeads}
+          onClose={() => setShowCsvModal(false)}
+        />
+      )}
     </div>
   )
 }

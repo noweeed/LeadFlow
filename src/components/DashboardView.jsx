@@ -1,7 +1,7 @@
 import DashboardCards from './DashboardCards'
 import StatusBadge from './StatusBadge'
 
-export default function DashboardView({ leads, onNavigate }) {
+export default function DashboardView({ leads, onNavigate, onImportClick }) {
   const recentLeads = leads.slice(0, 5)
 
   return (
@@ -11,13 +11,22 @@ export default function DashboardView({ leads, onNavigate }) {
           <h1 className="text-xl font-semibold text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-600">Overview of your leads and pipeline status.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => onNavigate('add')}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          + Add Lead
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onImportClick}
+            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Import CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('add')}
+            className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            + Add Lead
+          </button>
+        </div>
       </div>
 
       <DashboardCards leads={leads} />
