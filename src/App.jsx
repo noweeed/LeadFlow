@@ -6,10 +6,12 @@ import DashboardView from './components/DashboardView'
 import LeadsList from './components/LeadsList'
 import LeadForm from './components/LeadForm'
 import CsvUploadModal from './components/CsvUploadModal'
+import AnalyticsView from './components/AnalyticsView'
 
 const NAV_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'leads', label: 'All Leads' },
+  { id: 'analytics', label: 'Analytics' },
   { id: 'add', label: 'Add Lead' },
 ]
 
@@ -212,6 +214,7 @@ function App() {
                 onStatusChange={(id, status) => handleUpdateLead(id, { status })}
               />
             )}
+            {activeTab === 'analytics' && <AnalyticsView leads={leads} />}
             {activeTab === 'add' && (
               <LeadForm
                 initialData={editingLead}

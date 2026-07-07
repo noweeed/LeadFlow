@@ -97,7 +97,7 @@ export default function LeadForm({ initialData = null, onSubmit, onCancel }) {
               value={form.name}
               onChange={handleChange}
               placeholder="Alex Morgan"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none"
             />
           </div>
 
@@ -113,7 +113,7 @@ export default function LeadForm({ initialData = null, onSubmit, onCancel }) {
               value={form.email}
               onChange={handleChange}
               placeholder="alex@company.com"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none"
             />
           </div>
 
@@ -128,7 +128,7 @@ export default function LeadForm({ initialData = null, onSubmit, onCancel }) {
               value={form.phone}
               onChange={handleChange}
               placeholder="(555) 123-4567"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none"
             />
           </div>
 
@@ -143,7 +143,7 @@ export default function LeadForm({ initialData = null, onSubmit, onCancel }) {
               value={form.company}
               onChange={handleChange}
               placeholder="Acme Corp"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 focus:outline-none"
             />
           </div>
         </div>

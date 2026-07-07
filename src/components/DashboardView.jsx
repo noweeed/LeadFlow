@@ -9,7 +9,9 @@ export default function DashboardView({ leads, onNavigate, onImportClick }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Dashboard</h1>
-          <p className="text-sm text-slate-600">Overview of your leads and pipeline status.</p>
+          <p className="mt-0.5 text-sm text-slate-600">
+            Overview of your leads and pipeline status.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
