@@ -7,6 +7,7 @@ import LeadsList from './components/LeadsList'
 import LeadForm from './components/LeadForm'
 import CsvUploadModal from './components/CsvUploadModal'
 import AnalyticsView from './components/AnalyticsView'
+import SendEmailModal from './components/SendEmailModal'
 
 const NAV_TABS = [
   { id: 'dashboard', label: 'Dashboard' },
@@ -24,6 +25,7 @@ function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [editingLead, setEditingLead] = useState(null)
   const [showCsvModal, setShowCsvModal] = useState(false)
+  const [emailLead, setEmailLead] = useState(null)
 
   useEffect(() => {
     if (!isSupabaseConfigured) {
@@ -209,6 +211,7 @@ function App() {
                 leads={leads}
                 onAddClick={() => handleTabChange('add')}
                 onImportClick={() => setShowCsvModal(true)}
+                onEmailClick={(lead) => setEmailLead(lead)}
                 onEditClick={handleStartEdit}
                 onDeleteClick={handleDeleteLead}
                 onStatusChange={(id, status) => handleUpdateLead(id, { status })}
@@ -237,6 +240,13 @@ function App() {
         <CsvUploadModal
           onImport={handleBulkAddLeads}
           onClose={() => setShowCsvModal(false)}
+        />
+      )}
+
+      {emailLead && (
+        <SendEmailModal
+          lead={emailLead}
+          onClose={() => setEmailLead(null)}
         />
       )}
     </div>

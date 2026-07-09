@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Pencil, Search, Trash2, Upload } from 'lucide-react'
+import { Mail, Pencil, Search, Trash2, Upload } from 'lucide-react'
 import { LEAD_STATUSES } from '../lib/constants'
 import StatusBadge from './StatusBadge'
 
@@ -9,6 +9,7 @@ export default function LeadsList({
   leads,
   onAddClick,
   onImportClick,
+  onEmailClick,
   onEditClick,
   onDeleteClick,
   onStatusChange,
@@ -133,6 +134,13 @@ export default function LeadsList({
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
+                      onClick={() => onEmailClick(lead)}
+                      className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Email
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => onEditClick(lead)}
                       className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
                     >
@@ -199,6 +207,14 @@ export default function LeadsList({
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onEmailClick(lead)}
+                          title="Send email"
+                          className="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-600"
+                        >
+                          <Mail className="h-4 w-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => onEditClick(lead)}
