@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Mail, X } from 'lucide-react'
 
 export default function SendEmailModal({ lead, onClose }) {
@@ -9,6 +9,14 @@ export default function SendEmailModal({ lead, onClose }) {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [sent, setSent] = useState(false)
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !sending) onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [sending, onClose])
 
   async function handleSubmit(e) {
     e.preventDefault()

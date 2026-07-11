@@ -1,4 +1,4 @@
-import { LEAD_STATUSES } from './constants'
+import { LEAD_STATUSES } from './constants.js'
 
 // Parse a single CSV line, supporting quoted values with commas
 function parseCsvLine(line) {

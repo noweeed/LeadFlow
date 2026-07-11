@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Upload, X } from 'lucide-react'
 import { parseLeadsCsv } from '../lib/csvParser'
 import StatusBadge from './StatusBadge'
@@ -10,6 +10,14 @@ export default function CsvUploadModal({ onImport, onClose }) {
   const [parseError, setParseError] = useState('')
   const [importing, setImporting] = useState(false)
   const [importError, setImportError] = useState('')
+
+  useEffect(() => {
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !importing) onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [importing, onClose])
 
   function handleFileChange(e) {
     const file = e.target.files?.[0]

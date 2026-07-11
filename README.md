@@ -1,6 +1,6 @@
 # LeadFlow — Simple CRM
 
-A clean, beginner-friendly Lead & Contact Manager built with **React (Vite + Tailwind CSS)** and **Supabase (Auth + Postgres)**.
+A clean, beginner-friendly Lead & Contact Manager built with **React (Vite + Tailwind CSS)**, **Supabase (Auth + Postgres)**, and **Brevo** (transactional email via a Vercel serverless function).
 
 ## Features
 
@@ -11,6 +11,9 @@ A clean, beginner-friendly Lead & Contact Manager built with **React (Vite + Tai
   - Filter leads by status tab (`All`, `New`, `Contacted`, `Qualified`, `Closed`) and search by name, email, or company
   - Edit lead details or quick-update status inline
   - Delete leads with confirmation
+- **Bulk CSV Lead Upload**: Import a `.csv` file (`name, email, phone, company, status, notes`), preview parsed rows, and insert valid leads into Supabase. A sample file is included at `sample-leads.csv`.
+- **Analytics Tab**: View lead counts and percentages by status, active pipeline metrics, and top companies.
+- **Send Email (Brevo)**: Email any lead directly from the leads list via `/api/send-email` (`api/send-email.js`), keeping your `BREVO_API_KEY` secret on the server.
 - **Responsive UI**: Desktop table view and mobile card layout.
 
 ## Getting Started
@@ -20,8 +23,10 @@ A clean, beginner-friendly Lead & Contact Manager built with **React (Vite + Tai
    npm install
    ```
 
-2. **Configure Supabase**
-   - Copy `.env.example` to `.env` and fill in your `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+2. **Configure environment variables**
+   - Copy `.env.example` to `.env` and fill in:
+     - `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (from Supabase **Project Settings → API**)
+     - `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME` (optional for local UI testing; required for sending emails)
    - Run `supabase/schema.sql` in your Supabase SQL Editor to create the `leads` table and Row Level Security policies.
    - Create a user in Supabase Dashboard → **Authentication → Users → Add user** (email + password).
 
@@ -29,10 +34,17 @@ A clean, beginner-friendly Lead & Contact Manager built with **React (Vite + Tai
    ```bash
    npm run dev
    ```
+   *(To test `/api/send-email` locally as well, run `vercel dev` with your Brevo env vars set.)*
+
+## Deploying to Vercel
+
+1. Push this repo to GitHub and import it in **Vercel**.
+2. Add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` in **Vercel → Project Settings → Environment Variables**.
+3. Deploy — Vercel automatically builds the Vite app and serves `api/send-email.js` at `/api/send-email`.
 
 ## Testing
 
-- **Local validation & CRUD checks**:
+- **Local validation, CSV parser & CRUD checks**:
   ```bash
   npm run test:api
   ```

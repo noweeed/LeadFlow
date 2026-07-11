@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { parseLeadsCsv } from '../src/lib/csvParser.js'
 
 const VALID_STATUSES = ['New', 'Contacted', 'Qualified', 'Closed']
 
@@ -46,7 +47,17 @@ function runLocalChecks() {
   const remaining = updated.filter((l) => l.id !== 'test-1')
   assert.equal(remaining.length, 0)
 
-  console.log('PASS: Local LeadFlow validation and CRUD checks passed (5/5).')
+  // CSV Parser
+  const csvResult = parseLeadsCsv(
+    'name,email,company,status\n"Morgan, Pat",pat@acme.com,Acme,Qualified\nBadRow,not-an-email,None,New'
+  )
+  assert.equal(csvResult.error, '')
+  assert.equal(csvResult.validLeads.length, 1)
+  assert.equal(csvResult.validLeads[0].name, 'Morgan, Pat')
+  assert.equal(csvResult.validLeads[0].status, 'Qualified')
+  assert.equal(csvResult.invalidRows.length, 1)
+
+  console.log('PASS: Local LeadFlow validation, CSV, and CRUD checks passed (6/6).')
 }
 
 // 2. Optional live Supabase REST API check when credentials are passed in env
